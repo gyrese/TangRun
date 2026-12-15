@@ -7,6 +7,7 @@ import {advanceMascotCycle} from './mascot-animation.js';
 import {preloadPropArt,drawLowGate,drawRockRail,basaltTile} from './prop-art.js';
 import {prepareLoopArt,loopArtPose} from './loop-art.js';
 import {terrainTextureLayout} from './terrain-texture.js';
+import {paintPixelRoad} from './road-art.js';
 
 export function preloadArt(scene){
  preloadPropArt(scene);
@@ -16,10 +17,11 @@ export function preloadArt(scene){
  for(const [key,file]of Object.entries({coast:'v3/coast-wide.webp',qg:'qg-v1.webp',palm:'palm-v1.webp',arcade:'arcade-v1.webp',crate:'crate-v1.webp',planter:'planter-v1.webp',ground:'ground-v1.webp',barLogo:'logo-les-toiles-noires.png'}))scene.load.image(key,`/assets/${file}`);
  scene.load.spritesheet('mascot',character.run,{frameWidth:64,frameHeight:64});
  if(character.runCycle)scene.load.spritesheet('mascot-run-cycle',character.runCycle,{frameWidth:64,frameHeight:64});
- for(const key of V3_KEYS)if(!key.startsWith('snow')&&!scene.textures.exists(key))scene.load.image(key,`/assets/v3/${key}.webp`);
+ for(const key of V3_KEYS)if(!key.startsWith('snow')&&!scene.textures.exists(key))scene.load.image(key,`/assets/v3/${key}.${key==='streetlight-led'?'png':'webp'}`);
  scene.load.image('etiquette','/assets/v3/etiquette.png');
  scene.load.image('choka-bleu','/assets/v3/choka-bleu.png');
  scene.load.image('le-qg','/assets/v3/le-qg.png');
+ scene.load.image('archive','/assets/v3/archive-upper.png');
  scene.load.image('toiles-noires-facade','/assets/v3/toiles-noires.png');
  scene.load.image('snow-bg','/assets/snow/piton-lagons-v2.png');
  scene.load.image('snow-gite','/assets/snow/gite-piton-neiges-large.png');
@@ -125,6 +127,7 @@ export function drawPlatformArt(scene,p){
   if(minY+h<bottom){
    scene.add.rectangle(p.x,minY+h-1,p.w+1,bottom-minY-h+1,isSnow?0x1e2d42:isVolcano?0x202b2e:isMafate?0x1e2e24:0x1e2c32).setOrigin(0).setDepth(4);
   }
+  const asphalt=p.style==='asphalt';
   const basalt=basaltTile(scene,isVolcano);
   const isRiver=isMafate&&Math.min(p.y,p.y2)>=640&&(scene.level.rivers||[]).some(([a,b])=>p.x>=a-1&&p.x+p.w<=b+1);
   c.imageSmoothingEnabled=false;c.beginPath();c.moveTo(0,p.y-minY);c.lineTo(p.w,p.y2-minY);
@@ -133,8 +136,12 @@ export function drawPlatformArt(scene,p){
   if(leftEdge){for(let y=h-12;y>24;y-=12)c.lineTo(-10-4*Math.sin(y*.08)-2*Math.sin(y*.21),y);c.quadraticCurveTo(-14,p.y-minY+3,0,p.y-minY);}
   c.closePath();c.save();c.clip();
   c.fillStyle=isSnow?'#1e2d42':isVolcano?'#202b2e':isMafate?'#1e2e24':'#1e2c32';c.fillRect(-pad,0,p.w+1+pad*2,h);
-  const pattern=c.createPattern(basalt,'repeat');pattern.setTransform(new DOMMatrix().translate(-p.x%340,-minY%700));c.fillStyle=pattern;c.globalAlpha=isSnow?.28:isVolcano?.32:.22;c.fillRect(-pad,0,p.w+1+pad*2,h);c.globalAlpha=1;
+  if(basalt){const pattern=c.createPattern(basalt,'repeat');pattern.setTransform(new DOMMatrix().translate(-p.x%340,-minY%700));c.fillStyle=pattern;c.globalAlpha=isSnow?.28:isVolcano?.32:.22;c.fillRect(-pad,0,p.w+1+pad*2,h);c.globalAlpha=1;}
   c.fillStyle=isSnow?'#2a3d58':isVolcano?'#2b161b':isMafate?'#183b2e':'#14282b';c.globalAlpha=.24;c.fillRect(-pad,0,p.w+1+pad*2,h);c.globalAlpha=1;
+  if(asphalt){
+   paintPixelRoad(c,p,minY);
+   c.restore();t.refresh();scene.add.image(p.x-pad,minY,key).setOrigin(0).setDepth(4);return;
+  }
   if(isRiver){
    // Rivière des Galets: a shallow water film over a pebble bed.
    c.strokeStyle='#6f736c';c.lineWidth=16;c.beginPath();c.moveTo(0,p.y-minY+9);c.lineTo(p.w,p.y2-minY+9);c.stroke();
@@ -216,6 +223,7 @@ export function updateMascot(scene){
   const landing=p.grounded&&visualTime-(scene.landedAt??-1000)<120;
   const special=scene.mode==='finished'?7:landing?6:idle?(visualTime%3800>3620?5:4):null;
   if(special!==null)scene.mascot.setTexture('mascot-extras',special);
+  else if(!p.grounded&&character.airFrames)scene.mascot.setTexture('mascot',1+Number(p.vy>=-140)+Number(p.vy>=100)+Number(p.vy>=330));
   else if(p.grounded&&character.runCycle)scene.mascot.setTexture('mascot-run-cycle',Math.floor(scene.mascotCycle.phase*character.runFrames/4));
   else scene.mascot.setTexture('mascot',!p.grounded?5:1+cycleFrame);
 
@@ -235,8 +243,9 @@ function placeMascotOnSurface(scene,p){
  // A run sheet has a shared ground line: anchoring each airborne shoe to the
  // floor cancels its flight and makes the torso jump between differently bent legs.
  const bounds=scene.mascotBounds.get(key);
- const contactBounds=sprite.texture.key==='mascot-run-cycle'&&character.runBaseline
-  ?{...bounds,bottom:character.runBaseline}:bounds;
+ const baseline=sprite.texture.key==='mascot-run-cycle'||(sprite.texture.key==='mascot'&&character.airFrames)
+  ?character.runBaseline:null;
+ const contactBounds=baseline?{...bounds,bottom:baseline}:bounds;
  const pose=contactPose(p,contactBounds,frame.cutHeight);
  sprite.setOrigin(.5,pose.originY).setScale(pose.scale).setRotation(pose.rotation).setPosition(pose.x,pose.y);
 }

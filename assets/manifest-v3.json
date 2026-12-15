@@ -1,5 +1,19 @@
 [
   {
+    "key": "streetlight-led",
+    "file": "public/assets/v3/streetlight-led.png",
+    "size": [887, 1774],
+    "generatedWith": "built-in ImageGen",
+    "collision": false
+  },
+  {
+    "key": "archive",
+    "file": "public/assets/v3/archive-upper.png",
+    "size": [2172, 724],
+    "generatedWith": "built-in ImageGen",
+    "collision": false
+  },
+  {
     "key": "snow-gite",
     "file": "public/assets/snow/gite-piton-neiges-large.png",
     "size": [1860, 845]

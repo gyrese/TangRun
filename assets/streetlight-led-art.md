@@ -1,0 +1,13 @@
+# Modern LED streetlights
+
+Asset: `public/assets/v3/streetlight-led.png` (887 × 1774, transparent PNG), generated with the built-in imagegen tool. Modern galvanized grey pole, flat LED head and restrained warm-white light, matching the coastal pixel-art game. The earlier vintage design was discarded after the user's correction.
+
+Six decorative fixtures at world x=25820, 27420, 29500, 30890, 31560 and 32730; scale 0.12. Alternate mirrored heads. They stand beside the bar facades and never enter collision collections. Small fixed pools of light are drawn on the road. Available in the editor library with their lighting attached.
+
+Asphalt is restricted to the five protected bar street sections. `src/road-art.js` supplies stable pixel grain, a stone edge, muted worn lane markings and curb blocks; other coastal ground retains its original surface.
+
+Building grounding: `src/venue-footing.js` records the opaque foundation edge of each of the five facades. Runtime placement follows ground height rather than canvas padding or approximate offsets. The complete image width plus 40px on each side is checked against every terrain segment for a single flat foundation. L’Archive's flat landing extends from 30900 to 31600. Browser verification reads the source alpha and confirms zero vertical foundation error for all five venues on desktop and phone.
+
+## Prompt
+
+Create ONE reusable isolated game sprite of a MODERN LED streetlight as found on contemporary coastal roads on Reunion island. NOT a vintage lantern. Straight tall slender galvanized grey steel tapered pole, small simple rectangular mounting foot, a short gently inclined slim arm projecting RIGHT, compact flat elongated rectangular LED head with rounded chamfered end, underside warm-neutral ivory LED strip visibly switched ON. Minimal utilitarian contemporary municipal road lighting, no decorative scrollwork, no brass, no hanging lantern. Entire full pole including base and head visible, orthographic side elevation for 2D side-scrolling platformer. True crisp coarse pixel art designed at roughly 45x200 logical pixels enlarged nearest neighbor, stepped silhouettes and clustered flat shading. Dark cool grey pole with faint silver edge against a dark coastal dusk game. Restrained luminous pale amber-white LED underside, very small faint localized halo, no large glow cloud and NO baked light cone or ground pool. Genuinely transparent alpha everywhere outside pole/head. Tight framing with minimal transparent margins. Image aspect about 1:4. No scenery, pavement, people, vehicles, labels, text, logos, vintage elements or additional detached props. Reference screenshot is STYLE and night atmosphere ONLY; do not draw the game screenshot, buildings or landscape.

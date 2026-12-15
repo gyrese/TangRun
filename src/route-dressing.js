@@ -1,10 +1,11 @@
+import {overlapsStreet} from './venue-streets.js';
 const floorAt=(terrain,x)=>{
  const p=terrain.find(p=>x>=p.x&&x<=p.x+p.w);
  return p?{surface:p,y:p.y+(x-p.x)*(p.slope||0)}:null;
 };
 export function buildRouteDressing(level,terrain){
  const scenery=[],details=[];
- const clear=(x,margin)=>!level.gaps.some(([a,b])=>x>a-margin&&x<b+margin)
+ const clear=(x,margin)=>!overlapsStreet(x-margin,x+margin)&&!level.gaps.some(([a,b])=>x>a-margin&&x<b+margin)
   &&!level.platforms.some(p=>['crate','beam'].includes(p.kind)&&x>p.x-75&&x<p.x+p.w+75)
   &&![...level.springs,...level.pads,...level.checkpoints,...level.signs].some(p=>Math.abs(p.x-x)<margin);
 

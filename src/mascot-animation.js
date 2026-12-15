@@ -14,6 +14,8 @@ export function advanceMascotCycle(previous, runner, time, identity=runner) {
   if(distance>120)distance=0;
  }
  const stride=mode==='roll'?96:144;
+ // Keep the poses readable at boost speed while retaining distance-driven steps.
+ const advance=continuing&&dt>0?Math.min(distance*4/stride,13*dt):0;
  return {runner:identity,time,mode,x:runner.x,feet:runner.feet,grounded:runner.grounded,
-  phase:mode==='still'?0:((continuing?previous.phase:0)+(continuing&&dt>0?distance*4/stride:0))%4};
+  phase:mode==='still'?0:((continuing?previous.phase:0)+advance)%4};
 }

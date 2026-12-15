@@ -190,7 +190,7 @@ test('test-here starts the custom game in the edited region',async({page})=>{
 
 test('expanded library, GD slope metrics, auto token arcs and live animation preview work together',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/editeur');await page.waitForFunction(()=>window.__LTN_EDITOR__?.ready);
- await page.locator('#kind').selectOption('scenery');await expect(page.locator('.asset-card')).toHaveCount(27);
+ await page.locator('#kind').selectOption('scenery');await expect(page.locator('.asset-card')).toHaveCount(29);
  await page.locator('#kind').selectOption('platforms');await page.getByRole('button',{name:'Corniche',exact:true}).click();
  const map=await page.locator('#map').boundingBox();await page.mouse.click(map.x+260,map.y+150);await page.waitForFunction(()=>window.__LTN_EDITOR__?.ready);
  await expect(page.locator('#gd-metrics')).toContainText('Pente');

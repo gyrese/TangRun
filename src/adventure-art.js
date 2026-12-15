@@ -8,11 +8,22 @@ function ensureVentNozzleTexture(scene){
  if(scene.textures.exists('vent-nozzle'))return;
  const canvas=document.createElement('canvas');canvas.width=48;canvas.height=18;
  const c=canvas.getContext('2d');
- c.fillStyle='#1b0f12';c.beginPath();c.moveTo(2,18);c.lineTo(8,4);c.lineTo(40,4);c.lineTo(46,18);c.closePath();c.fill();
- c.strokeStyle='#ff9d5c';c.lineWidth=2;c.stroke();
- c.fillStyle='#ff5e36';c.fillRect(12,6,24,5);
- c.fillStyle='#ffe082';c.fillRect(16,7,16,3);
- for(const x of [10,18,26,34]){c.fillStyle='#ffb74d';c.fillRect(x,12,4,4);}
+ const rock=(color,points)=>{
+  c.fillStyle=color;c.beginPath();
+  c.moveTo(...points[0]);
+  for(const point of points.slice(1))c.lineTo(...point);
+  c.closePath();c.fill();
+ };
+ // Basalt shoulders frame a narrow fissure, with no bright outline on the rock.
+ rock('#171b22',[[1,17],[5,13],[10,12],[13,9],[19,8],[25,9],[28,6],[34,7],[38,12],[43,13],[47,17],[47,18],[1,18]]);
+ rock('#363c44',[[3,17],[7,14],[12,13],[15,10],[19,10],[23,12],[19,15],[13,16],[10,18],[3,18]]);
+ rock('#555763',[[8,14],[13,12],[16,9],[20,9],[21,11],[17,12],[15,14],[11,14],[10,16],[6,16]]);
+ rock('#393c47',[[24,15],[28,12],[31,8],[34,8],[37,13],[43,15],[45,18],[34,18],[33,16]]);
+ rock('#63606a',[[27,10],[29,7],[33,7],[35,9],[32,10],[31,12],[27,13],[25,12]]);
+ rock('#671f22',[[12,16],[18,13],[23,13],[26,10],[29,11],[27,14],[22,15],[19,17],[14,17]]);
+ rock('#cd4929',[[14,16],[19,14],[23,14],[26,11],[28,11],[26,13],[23,15],[19,15],[17,17]]);
+ c.fillStyle='#ff9b51';c.fillRect(19,14,4,1);c.fillRect(25,12,2,1);
+ c.fillStyle='#737078';c.fillRect(16,9,3,1);c.fillRect(29,7,3,1);
  scene.textures.addCanvas('vent-nozzle',canvas);
  // Mafate has no lava: its vents are stone valves that release a water jet.
  const valve=document.createElement('canvas');valve.width=48;valve.height=18;
@@ -26,7 +37,6 @@ function ensureVentNozzleTexture(scene){
 }
 const isWaterVent=v=>v.x>=ZONES[2].x&&v.x<ZONES[3].x;
 
-// All interactive objects use the baked pixel-art animation atlas.
 export function createAdventureArt(scene){
  ensureVentNozzleTexture(scene);
  const a=scene.adventureArt={enemies:new Map(),relics:new Map(),monitors:new Map(),vents:new Map(),landmarks:new Map(),scatter:[],chapter:-1,effects:[],effectState:null,
@@ -35,7 +45,8 @@ export function createAdventureArt(scene){
   invincible:scene.add.image(0,0,'polish-hit-0').setDepth(11).setVisible(false)};
  for(const vent of scene.level.adventure.vents){
   const water=isWaterVent(vent);
-  const base=scene.add.image(vent.x,vent.y+2,water?'vent-valve':'vent-nozzle').setOrigin(.5,1).setDepth(7);
+  const base=scene.add.image(vent.x,vent.y+(water?2:3),water?'vent-valve':'vent-nozzle').setOrigin(.5,1).setDepth(7);
+  if(!water)base.setRotation(Math.atan(vent.slope||0));
   const fire=scene.add.sprite(vent.x,vent.y-2,water?'water-flow':'volcanic-fire',0).setOrigin(.5,1).setDisplaySize(42,92).setDepth(8).setVisible(false);
   a.vents.set(vent.id,{base,fire,water});
  }
@@ -76,7 +87,7 @@ export function updateAdventureArt(scene,reduced=false){
  }
  for(const v of scene.level.adventure.vents){
   const art=a.vents.get(v.id),phase=ventPhase(v,t),active=phase==='active',warning=phase==='warning',visible=inView(v.x);
-  art.base.setVisible(visible).setTint(art.water?(active?0x7fd6e0:warning?0xc8f2ed:0xb9c8c9):(active?0xff6d42:warning?0xffcc66:0xd8b09c));
+  art.base.setVisible(visible).setTint(art.water?(active?0x7fd6e0:warning?0xc8f2ed:0xb9c8c9):(active||warning?0xffffff:0xc9c3c0));
   art.fire.setVisible(visible&&(active||warning)).setFrame(reduced?0:Math.floor(t*12)%8).setDisplaySize(active?42:30,active?92:24).setAlpha(active?1:.65);
  }
  const auraFrame=reduced?0:Math.floor(t*8)%4;

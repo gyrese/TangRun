@@ -387,6 +387,8 @@ const presets={
  ],
  terrain:[['Sol en basalte','ground',{}]],tokens:[['Éclat','token',{}]],checkpoints:[['Drapeau','polish-checkpoint-0',{}]],springs:[['Ressort','polish-spring-0',{}]],pads:[['Accélérateur','polish-boost-0',{}]],loops:[['Looping','island-loop',{}]],
  scenery:[
+  ['L’Archive','archive',{key:'archive',scale:.22}],
+  ['Lampadaire LED allumé','streetlight-led',{key:'streetlight-led',scale:.12,flipX:false}],
   ['Roches de lave','lavarocks',{key:'lavarocks'}],
   ['Arche de basalte','basaltarch',{key:'basaltarch'}],
   ['Plantes','plants',{key:'plants'}],

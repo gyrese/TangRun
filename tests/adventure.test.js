@@ -49,5 +49,5 @@ test('rolling smashes crates for bonus shards and relay springs apply directiona
  assert.ok(p.brokenCrates.has(crate.id),'Rolling runner smashes through crate');
  const r=stepAdventure(s,p,l.adventure,1/60,0);
  assert.ok(s.smashed.has(crate.id));assert.equal(r.balance,3*s.smashed.size);assert.equal(s.score,75*s.smashed.size);
- assert.ok(l.loops.length===3&&l.movers.length>=4&&l.springs.length>=7&&l.adventure.enemies.length>=22);
+ assert.ok(l.loops.length===3&&l.movers.length>=3&&l.springs.length>=7&&l.adventure.enemies.length>=22);
 });

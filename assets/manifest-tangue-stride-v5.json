@@ -10,16 +10,16 @@
   "baseline": 62,
   "rowOffsets": [
     0,
-    22,
-    34,
-    54
+    0,
+    0,
+    -3
   ],
   "sharedCrop": [
-    58,
-    60,
-    288,
-    314
+    31,
+    35,
+    258,
+    275
   ],
-  "sharedScale": 0.1968503937007874,
+  "sharedScale": 0.20833333333333334,
   "previousCharacter": "?perso=tangue-pop-v4"
 }

@@ -3,6 +3,7 @@ import {character} from './character.js';
 import {GOAL_X} from './level.js';
 import {createRavineArt,updateRavineArt} from './ravine-art.js';
 import {createBackdropLife,updateBackdropLife} from './backdrop-life.js';
+import {updateArchiveLife} from './archive-life.js';
 
 export function preloadAnimation(scene){
  scene.load.spritesheet('ravine-lava','/assets/ravines/lava-sheet.png',{frameWidth:128,frameHeight:32});
@@ -65,6 +66,7 @@ export function updateLivingWorld(scene,reducedMotion){
  updateRavineArt(scene,reducedMotion);
  const live=scene.liveWorld;if(!live)return;updateAmbientLife(scene,reducedMotion);
  const time=scene.visualClock||0,seconds=time/1000,camera=scene.cameras.main;
+ for(const item of scene.placedScenery||[])if(item.lifeArt)updateArchiveLife(item,time,reducedMotion);
  const inView=x=>x>camera.scrollX-250&&x<camera.scrollX+scene.scale.width+250;
  for(const item of live.props){
   if(!inView(item.x))continue;

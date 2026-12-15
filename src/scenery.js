@@ -1,8 +1,11 @@
 import {GROUND_Y,GOAL_X,ZONES,STAGES,groundAt,heightOn} from './level.js';
 import {drawCheckpoint,drawSpring,drawBoost,drawRouteSign,drawStageFlag,basaltTile} from './prop-art.js';
 import {createBar} from './bar-arrival.js';
-export const V3_KEYS=['pier','rocks','boat','bench','bollards','surfboards','kiosk','comics','gameshop','footbridge','neonarrow','arch','plants','frangipani','lantern','terrace','speakers','canopy','lavarocks','basaltarch','tamarind','hut','ropebridge','waterfall','snowman','snow-pine','snow-chunk','snow-gite'];
-export const VENUE_KEYS=['etiquette','choka-bleu','le-qg'];
+import {createArchiveLife} from './archive-life.js';
+import {overlapsStreet} from './venue-streets.js';
+import {alignVenueSprite,VENUE_BASELINES} from './venue-footing.js';
+export const V3_KEYS=['pier','rocks','boat','bench','bollards','surfboards','kiosk','comics','gameshop','footbridge','neonarrow','arch','plants','frangipani','lantern','terrace','speakers','canopy','lavarocks','basaltarch','tamarind','hut','ropebridge','waterfall','snowman','snow-pine','snow-chunk','snow-gite','streetlight-led'];
+export const VENUE_KEYS=['etiquette','choka-bleu','le-qg','archive'];
 const WIDE_STRUCTURES=new Set(['hut','kiosk','bench','surfboards','terrace','bollards','arch','comics','gameshop','v6-case-creole','v6-pirogue','snow-gite',...VENUE_KEYS]);
 const RIGID_ROCKS=new Set(['basaltarch','lavarocks','v6-lava']);
 export const decorOverlap=(a,b,gap=0)=>a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;
@@ -16,7 +19,8 @@ export function planScenery(level,measure){
     if(item.editorHidden)continue;
     const texture=landmark?`v6-${item.key}`:item.key,size=measure(texture);if(!size)continue;
     const width=size.width*item.scale,height=size.height*item.scale;
-    const placed={...item,key:texture,landmark,sourceIndex,width,height,bounds:{left:item.x-width/2,right:item.x+width/2,top:item.y-height,bottom:item.y}};
+    const base=(VENUE_BASELINES[texture]??size.height)*item.scale;
+    const placed={...item,key:texture,landmark,sourceIndex,width,height,bounds:{left:item.x-width/2,right:item.x+width/2,top:item.y-base,bottom:item.y-base+height}};
     accepted.push(placed);if(landmark)landmarks.push(placed);
    }
   }
@@ -35,8 +39,10 @@ export function planScenery(level,measure){
   const size=measure(item.key);if(!size)continue;
   const scale=item.authored?item.scale:Math.min(item.scale,220/size.width,165/size.height);
   const width=size.width*scale,height=size.height*scale;
+  if(!VENUE_KEYS.includes(item.key)&&item.key!=='streetlight-led'&&overlapsStreet(item.x-width/2-60,item.x+width/2+60))continue;
   const p=item.authored?{...item,scale,y:item.y??floor(item.x)}:resolveScenery(level,{...item,scale},width);if(!p)continue;
-  const bounds={left:p.x-width/2,right:p.x+width/2,top:p.y-height,bottom:p.y};
+  const base=(VENUE_BASELINES[p.key]??size.height)*scale;
+  const bounds={left:p.x-width/2,right:p.x+width/2,top:p.y-base,bottom:p.y-base+height};
   if(!item.authored&&protectedAreas.some(b=>decorOverlap(bounds,b,12)))continue;
   if(!item.authored&&accepted.some(q=>decorOverlap(bounds,q.bounds,42)||Math.abs(q.x-p.x)<145&&Math.abs(q.y-p.y)<100))continue;
   const placed={...p,width,height,bounds};accepted.push(placed);if(item.landmark)landmarks.push(placed);
@@ -87,15 +93,25 @@ export function drawScenery(scene,level){
  scene.decorPlan=planScenery(level,key=>{if(!scene.textures.exists(key))return null;const source=scene.textures.get(key).getSourceImage();return{width:source.width,height:source.height};});
  for(const [i,placement]of scene.decorPlan.scenery.entries()){
   const tint=placement.x<ZONES[1].x?0xc2daf8:placement.x<ZONES[2].x?0xc2a69c:placement.x<ZONES[3].x?0xa8bfa8:0xb0c2c8;
-  const flip=!WIDE_STRUCTURES.has(placement.key)&&i%2===1;
+  const flip=placement.flipX??(!WIDE_STRUCTURES.has(placement.key)&&i%2===1);
   const sprite=scene.add.image(placement.x,placement.y,placement.key).setOrigin(.5,1).setScale(placement.scale).setFlipX(flip).setDepth(-1).setAlpha(.92).setTint(tint);
-  if(VENUE_KEYS.includes(placement.key)||placement.key.startsWith('snow'))sprite.clearTint().setAlpha(1);
+  alignVenueSprite(sprite);
+  if(VENUE_KEYS.includes(placement.key)||placement.key.startsWith('snow')||placement.key==='streetlight-led')sprite.clearTint().setAlpha(1);
   let supportArt;
+  if(placement.key==='streetlight-led'){
+   // Decorative only. The light lands on the road beside the facade.
+   sprite.setDepth(-.5);
+   supportArt=scene.add.graphics().setPosition(placement.x,placement.y).setDepth(4.1);
+   const dx=(flip?-1:1)*placement.width*.17;
+   supportArt.fillStyle(0xffe2aa,.07).fillEllipse(dx,7,90,10);
+   supportArt.fillStyle(0xffedc4,.07).fillEllipse(dx,7,50,5);
+  }
   if(placement.key==='snow-gite'){
    sprite.setDepth(-18).setTint(0xd8e5f2).setAlpha(.95);
    supportArt=drawRefugeShelf(scene,placement);
   }
-  scene.placedScenery.push({...placement,sprite,supportArt});
+  const lifeArt=placement.key==='archive'?createArchiveLife(scene,sprite):undefined;
+  scene.placedScenery.push({...placement,sprite,supportArt,lifeArt});
  }
  for(const checkpoint of level.checkpoints.slice(1))drawCheckpoint(scene,checkpoint.x,checkpoint.surface&&Number.isFinite(checkpoint.y)?checkpoint.y+20:floor(checkpoint.x));
  scene.stageGates=[];

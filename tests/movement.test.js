@@ -66,8 +66,8 @@ test('authored full route can be completed without a fall with automatic downhil
  assert.ok(finished,`Stuck at ${p.x}`);assert.ok(p.maxSpeed>700);assert.ok(rolled>120);assert.ok(airborne>60);
 });
 
-test('all three upper paths can be entered by their spring and reward the climb',()=>{
- for(const [start,route]of [[3060+8400,'volcano'],[8900+8400,'mafate'],[21455+8400,'city']]){
+test('volcano and Mafate upper paths can be entered by their spring and reward the climb',()=>{
+ for(const [start,route]of [[3060+8400,'volcano'],[8900+8400,'mafate']]){
   const level=buildLevel(),floor=level.terrain.find(s=>start>=s.x&&start<=s.x+s.w),p=createRunner(start,heightOn(floor,start));p.surfaceId=floor.id;p.vx=SPEED;
   let heldUntil=0,visited=new Set();
   for(let i=0;i<120*10;i++){

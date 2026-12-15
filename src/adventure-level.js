@@ -9,7 +9,7 @@ export const CHAPTERS=[
  {"x":18550,"end":21100,"name":"La Rivière des Galets","hint":"Passerelle cassée, rivière, rocher de l’îlot flottant","zone":2},
  {"x":21100,"end":25200,"name":"Les étages de Trois-Roches","hint":"Roule dans le lacet pour le canal · rivière, passerelle, canal et arche","zone":2},
  {x:25200,end:28700,name:'La boucle du lagon',hint:'Passerelles du port ou grand looping côtier',zone:3},
- {x:28700,end:32100,name:'Les toits de Saint-Gilles',hint:'Trois emblèmes se cachent dans chaque région',zone:3},
+ {x:28700,end:32100,name:'La rue des bars',hint:'Une rue dégagée pour découvrir les établissements',zone:3},
  {x:32100,end:33600,name:'La dernière ligne droite',hint:'Cap sur Les Toiles Noires !',zone:3},
 ];
 
@@ -109,7 +109,8 @@ export function enrichAdventure(level,terrain){
   ['cinder-ridge',1400+SHIFT],['volcano',4820+SHIFT],['lava-terrace',5960+SHIFT],
   ["mafate-crest",23450],["mafate-crest",24250],['city',23650+SHIFT]
  ].map(([route,x],i)=>{
-  const y=rail(route,x);return y!==null?{id:`vent-${i}`,x,y,phase:i*1.1}:null;
+  const surface=findPlat(route,x);
+  return surface?{id:`vent-${i}`,x,y:surface.y+(x-surface.x)*surface.slope,slope:surface.slope,phase:i*1.1}:null;
  }).filter(Boolean);
 
  const landmarks=[

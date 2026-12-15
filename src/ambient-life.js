@@ -10,13 +10,18 @@ const PAILLE_EN_QUEUE_PLAN=[
 
 // Ambient motion uses the same paused visual clock as the character animations.
 export function createAmbientLife(scene){
- const life=scene.ambientLife={sky:scene.add.graphics().setScrollFactor(0).setDepth(-24),air:scene.add.graphics().setDepth(2),birds:[],boats:[],guests:[]};
+ const life=scene.ambientLife={sky:scene.add.graphics().setScrollFactor(0).setDepth(-24),air:scene.add.graphics().setDepth(2),birds:[],boats:[]};
  // Paille-en-queue: anchor the body so the long white tail trails behind the flight path.
  for(const bird of PAILLE_EN_QUEUE_PLAN)life.birds.push(scene.add.image(scene.scale.width*bird.start,bird.y,'bird-0').setOrigin(34/48,24/36).setScrollFactor(0).setDepth(-22).setScale(bird.scale));
  for(let i=0;i<3;i++)life.boats.push(scene.add.image(180+i*370,455+i*16,'boat').setOrigin(.5,1).setScale(.28+i*.035).setScrollFactor(0).setDepth(-23));
- for(const [i,x]of [GOAL_X-210,GOAL_X+178,GOAL_X+265].entries()){
-  const floor=groundAt(scene.level,x),y=floor?heightOn(floor,x):450,sprite=scene.add.image(x,y,`guest-${i}-0`).setOrigin(.5,1).setScale(1.15).setDepth(3);
-  life.guests.push({sprite,x,y,i});
+ life.qgGuests=[];
+ for(const venue of scene.placedScenery.filter(p=>p.key==='le-qg')){
+  for(const [index,offset] of [-.095,.057].entries()){
+   const sprite=scene.add.image(venue.x+venue.width*offset,venue.y-venue.height*.115,`guest-${index}-0`)
+    .setOrigin(.5,1).setScale(venue.height/205).setFlipX(index===1)
+    .setTint(index===0?0xbb98b9:0x9fa9d1).setAlpha(.74).setDepth(venue.sprite.depth+.02);
+   life.qgGuests.push({venue,sprite,index});
+  }
  }
  life.foliage=scene.placedScenery.filter(p=>['palm','plants','frangipani','tamarind'].includes(p.key));
  life.vents=scene.placedScenery.filter(p=>p.key==='lavarocks');
@@ -28,6 +33,11 @@ export function updateAmbientLife(scene,reduced){
  const time=reduced?0:scene.visualClock/1000,camera=scene.cameras.main,w=scene.scale.width;
  const coast=scene.backgrounds[3].alpha,forest=scene.backgrounds[2].alpha*(1-coast),volcano=scene.backgrounds[1].alpha*(1-scene.backgrounds[2].alpha);
  const visible=x=>x>camera.scrollX-180&&x<camera.scrollX+w+180;
+ for(const {venue,sprite,index} of life.qgGuests){
+  const poses=index===0?[0,1,1,3,0,2,0]:[0,0,3,1,1,0,3,0];
+  const pose=reduced?0:poses[Math.floor(time*(index===0?1.7:1.3)+index*2)%poses.length];
+  sprite.setVisible(venue.sprite.visible&&visible(venue.x)).setTexture(`guest-${index}-${pose}`);
+ }
  life.sky.clear();life.air.clear();
  // Slow surf lines on the water, beneath all terrain and foreground props.
  if(coast>0)for(let row=0;row<7;row++)for(let i=0;i<8;i++){
@@ -74,10 +84,9 @@ export function updateAmbientLife(scene,reduced){
   const age=(scene.visualClock-spring.triggeredAt)/1000,frame=reduced?0:age<.07?1:age<.16?2:age<.28?3:0;
   spring.sprite.setTexture(`polish-spring-${frame}`);
  }
- // Warm light strings at the bar, while the guests talk and occasionally wave.
+ // Warm light strings at the bar.
  if(visible(GOAL_X)){
   for(let i=0;i<12;i++){life.air.fillStyle(i%2?0xffcc88:0xe8c38f,.55+Math.sin(time*2+i)*.15);life.air.fillRect(GOAL_X-285+i*48,GROUND_BAR_Y+Math.sin(i*.55)*5,3,4);}
  }
- for(const guest of life.guests){const frame=reduced?0:Math.floor(time*2+guest.i)%8;guest.sprite.setTexture(`guest-${guest.i}-${frame===7?3:frame%3}`).setPosition(guest.x+(reduced?0:Math.sin(time*.45+guest.i)*5),guest.y);}
 }
 const GROUND_BAR_Y=240;

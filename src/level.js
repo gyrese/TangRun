@@ -11,12 +11,13 @@ export const STAGES=[
  {id:'snow',name:'Le Piton des Neiges',focus:'Pentes à 75 %, grands sauts et descente sans remontée',difficulty:'Frissons',start:80,end:8315,zone:0,color:0x93c5fd},
  {id:'volcano',name:'Le Piton de la Fournaise',focus:'Trois sommets, balcons de basalte et remontées depuis les terrasses',difficulty:'Ascension',start:8480,end:16750,zone:1,color:0xed936c},
  {id:'mafate',name:'Les sentiers de Mafate',focus:'Choisir sa route et maîtriser les appuis',difficulty:'Précision',start:16880,end:25150,zone:2,color:0xbdd59d},
- {id:'coast',name:'Le sprint de Saint-Gilles',focus:'Enchaîner vitesse, looping et toits',difficulty:'Maîtrise',start:25280,end:GOAL_X,zone:3,color:0x9ed6db},
+ {id:'coast',name:'Le sprint de Saint-Gilles',focus:'Boucle du lagon et rue des bars',difficulty:'Maîtrise',start:25280,end:GOAL_X,zone:3,color:0x9ed6db},
 ];
 export const recordKey=(stageId='campaign')=>stageId==='campaign'?BEST_KEY:`${BEST_KEY}-${stageId}`;
 import {COURSE} from './course-data.js';
 import {buildRouteDressing} from './route-dressing.js';
 import {enrichAdventure} from './adventure-level.js';
+import {clearVenueStreets,overlapsStreet,applyStreetSurfaces} from './venue-streets.js';
 
 const SHIFT = 8400;
 
@@ -41,7 +42,7 @@ const STRIPS=[
  [[25200,420],[25900,420],[26500,600],[28100,600],[28700,390],[29200,390],[29690,390]],
 
  // ZONE 3: SAINT-GILLES · CAP SUR LE BAR (25200 to 33600) - Original Coast shifted +8400
- [[29845,420],[30400,420],[31000,700],[31450,700],[32100,450],[WORLD_WIDTH,450]],
+ [[29845,420],[30400,420],[30900,700],[31600,700],[32100,450],[WORLD_WIDTH,450]],
 ];
 
 const HIGH_ROUTES=[
@@ -105,6 +106,7 @@ export function buildLevel(){
  level.signs=level.signs.filter(s=>!(inMafate(s.x)&&s.text.startsWith('Ravine')));
  level.scenery=level.scenery.filter(s=>!(inMafate(s.x)&&s.key==='waterfall'));
  for(const strip of STRIPS)sampleProfile(strip,strip[0][0]<SHIFT?t=>t:smooth,(x,w,a,b)=>terrain.push({id:`ground-${terrain.length}`,kind:'ground',x,w,y:a,y2:b,h:900-Math.min(a,b),slope:(b-a)/w}));
+ applyStreetSurfaces(terrain);
  level.platforms=level.platforms.filter(p=>!HIGH_ROUTES.some(r=>r.route===p.route)&&p.route!=='volcano'&&p.route!=='mafate'&&p.route!=='city');
  for(const {route,style,sections,linear}of HIGH_ROUTES){
   let index=0;
@@ -189,6 +191,8 @@ export function buildLevel(){
 
  level.checkpoints=[80,2300,4290,6240,8000, 8400+80,8400+2250,8400+2850,8400+4800,8400+7250, 16900,17400,18450,21050,22320,24800, 8400+16900,8400+19700,8400+20850,8400+22000,8400+23900].map(x=>({x,y:floorAt(x)-20}));
  const adventure=enrichAdventure(level,terrain);
+ level.terrain=terrain;
+ clearVenueStreets(level,adventure);
  level.signs=[
   {x:180,text:'→ Le Piton des Neiges · -5°C'},
   {x:650,text:'↓ Pente raide ! Glisse en boule pour foncer'},
@@ -209,7 +213,7 @@ export function buildLevel(){
   {"x":22850,"text":"↗ Rocher · arche des Trois-Roches"},
   {"x":24300,"text":"↑ Ressort · rejoins la sortie"},
   {"x":24800,"text":"Sortie du cirque → Saint-Gilles"},
-  {x:22220+SHIFT,text:'↗ Promenade haute · emblème bonus'},
+  {x:22220+SHIFT,text:'Rue des bars →'},
   ...level.gaps.filter(([a,b])=>!level.platforms.some(p=>p.bridge&&p.x<=a+1&&p.x+p.w>=b-1)).map(([a])=>({x:a-300,text:a<SHIFT?'↘ Grand saut · Continue vers le bas':'Ravine ↗ · Maintenir le saut'})),
   ...level.springs.filter(s=>!s.surface&&!inMafate(s.x)).map(s=>({x:s.x-220,text:'↑ Ressort · route bonus'})),
   {x:17200+SHIFT,text:'04 · Saint-Gilles · Combine tes gestes'},
@@ -240,7 +244,10 @@ export function buildLevel(){
  for(const loop of level.loops)for(let i=1;i<12;i++){
   const angle=i*Math.PI*2/12;tokens.push({x:loop.x+Math.sin(angle)*(loop.radius-30),y:loop.baseY-loop.radius+Math.cos(angle)*(loop.radius-30)});
  }
+ // Keep signs, pickups and small dressing out of the facades as well.
+ level.signs=level.signs.filter(p=>!overlapsStreet(p.x-30,p.x+30));
  const dressing=buildRouteDressing(level,terrain);level.scenery.push(...dressing.scenery);
+ for(let i=tokens.length-1;i>=0;i--)if(overlapsStreet(tokens[i].x-20,tokens[i].x+20))tokens.splice(i,1);
  return {...level,terrain,tokens,stages:STAGES,pathDetails:dressing.details,adventure};
 }
 

@@ -555,9 +555,18 @@ export const COURSE = {
   ],
   "scenery": [
     {
+      "id": "saint-gilles-archive",
+      "key": "archive",
+      "x": 22825,
+      "y": 700,
+      "scale": 0.22,
+      "anchor": "absolute",
+      "authored": true
+    },
+    {
       "id": "saint-gilles-le-qg",
       "key": "le-qg",
-      "x": 19170,
+      "x": 19340,
       "y": 605,
       "scale": 0.23,
       "anchor": "absolute",
@@ -575,7 +584,7 @@ export const COURSE = {
     {
       "id": "saint-gilles-etiquette",
       "key": "etiquette",
-      "x": 21040,
+      "x": 20700,
       "y": 400,
       "scale": 0.34,
       "anchor": "absolute",
