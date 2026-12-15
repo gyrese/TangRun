@@ -22,7 +22,7 @@ import {preloadAdventure,createAdventureArt,updateAdventureArt} from './adventur
 import {preparePropArt} from './prop-art.js';
 import {resetBarArrival,beginBarArrival,updateBarArrival} from './bar-arrival.js';
 const $=id=>document.getElementById(id),reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const touch={left:false,right:false,jump:false,slide:false};let gameScene,best=null,selectedStage='campaign';
+const touch={left:false,right:false,jump:false,slide:false};let gameScene,best=null;const selectedStage='campaign';
 const leaderboard=createLeaderboardUI();
 try{best=readBest(localStorage);}catch{}
 $('best').textContent=best?formatTime(best):'— — : — —';
@@ -317,12 +317,6 @@ ${[...DEBUG].join(',')}`;frames=[];},1000);
 }
 window.addEventListener('blur',clearControls);document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameScene?.mode==='running')gameScene.togglePause();});
 $('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(`${gameScene.activeStage?gameScene.activeStage.name:'La traversée de La Réunion'} : ${formatTime(gameScene.elapsed)} · ${gameScene.falls} chute(s) ! #LesToilesNoires #LaReunion`);$('share').textContent='COPIÉ ✓';}catch{$('share').textContent=formatTime(gameScene.elapsed);}});
-function selectStage(id){
- selectedStage=id;for(const button of document.querySelectorAll('[data-stage]'))button.setAttribute('aria-pressed',String(button.dataset.stage===id));
- try{best=readBest(localStorage,recordKey(id));}catch{best=null;}$('best').textContent=best?formatTime(best):'— — : — —';
-}
-for(const button of document.querySelectorAll('[data-stage]'))button.addEventListener('click',()=>selectStage(button.dataset.stage));
-$('next-stage').addEventListener('click',()=>{selectStage(STAGES[gameScene.zone+1].id);gameScene.startRun();});
 const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:960,height:540,backgroundColor:'#20383f',pixelArt:true,roundPixels:false,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},input:{keyboard:{target:$('game')}},scene:[RunScene],render:{antialias:false},audio:{noAudio:true}});
 function fitGameViewport(){
  const bounds=$('viewport').getBoundingClientRect();
