@@ -29,3 +29,13 @@ body:not(.has-started) .leaderboard,.show-results .leaderboard{display:block}
 .bar-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:4px;color:var(--hud-paper);font:12px monospace}
 .bar-details[open] summary{margin-bottom:12px}
 .bar-details summary:focus-visible{outline:2px solid var(--hud-gold);outline-offset:3px}
+
+/* Home leaderboard: cleaner glass surface and medal accents, no gameplay changes. */
+body:not(.has-started) .leaderboard{border:1px solid #a2d0cd44;border-radius:16px;background:linear-gradient(145deg,#102d40f5,#081d2df5);box-shadow:0 12px 32px #05131e66;padding:20px}
+body:not(.has-started) .leaderboard-heading{padding-bottom:12px;border-bottom:1px solid #a2d0cd33}
+body:not(.has-started) .leaderboard h3{letter-spacing:1px}
+body:not(.has-started) .leaderboard tbody tr:nth-child(-n+3){background:#ffffff08}
+body:not(.has-started) .leaderboard tbody tr:first-child{background:#ffcf7020}
+body:not(.has-started) .leaderboard tbody tr:nth-child(-n+3) td{height:36px;font-weight:bold}
+body:not(.has-started) .leaderboard tbody tr:nth-child(-n+3) td:first-child{padding-left:6px}
+@media(max-height:550px){body:not(.has-started) .leaderboard{padding:10px 14px}body:not(.has-started) .leaderboard tbody tr:nth-child(-n+3) td{height:20px}body:not(.has-started) .leaderboard-heading{padding-bottom:5px}}
