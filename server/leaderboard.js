@@ -12,17 +12,18 @@ export function createLeaderboard(file,{minMs=MIN_RUN_MS,now=Date.now}={}){
  const load=async()=>{try{return JSON.parse(await readFile(file,'utf8'));}catch(error){if(error.code==='ENOENT')return [];throw error;}};
  const published=rows=>rows.filter(row=>typeof row.name==='string'&&row.name.trim()&&row.name.trim().toUpperCase()!=='ANONYME');
  const sorted=rows=>[...rows].sort((a,b)=>a.ms-b.ms);
- const snapshot=(rows,id)=>{const ordered=sorted(published(rows));return {top:ordered.slice(0,10).map(({name,ms},index)=>({rank:index+1,name,ms})),rank:id?ordered.findIndex(row=>row.id===id)+1:null,total:ordered.length};};
+ const snapshot=(rows,id)=>{const ordered=sorted(published(rows));return {top:ordered.slice(0,10).map(({name,ms,emblems},index)=>({rank:index+1,name,ms,...(emblems===undefined?{}:{emblems})})),rank:id?ordered.findIndex(row=>row.id===id)+1:null,total:ordered.length};};
  const transaction=fn=>{const task=queue.then(async()=>{const rows=await load();const result=await fn(rows);await mkdir(dirname(file),{recursive:true});await writeFile(`${file}.tmp`,JSON.stringify(rows),'utf8');await rename(`${file}.tmp`,file);return result;});queue=task.catch(()=>{});return task;};
  return {
   async list(){await queue;return snapshot(await load());},
   start(){const time=now();for(const [id,session]of sessions)if(time-session.started>86400000)sessions.delete(id);const id=randomUUID();sessions.set(id,{started:time});return {id};},
-  finish(id,ms){return transaction(rows=>{
+  finish(id,ms,emblems){return transaction(rows=>{
    const session=sessions.get(id);if(!session)throw Object.assign(new Error('Run introuvable ou expiré.'),{status:404});
    const previous=published(rows).find(row=>row.id===id);if(previous)return snapshot(rows,id);
    if(session.result)return {...snapshot(rows),rank:sorted([...published(rows),session.result]).findIndex(row=>row.id===id)+1};
    if(!Number.isSafeInteger(ms)||ms<=0||ms<minMs||ms>now()-session.started+2000)throw Object.assign(new Error('Temps du run invalide.'),{status:400});
-   session.result={id,ms,finishedAt:now()};
+   if(emblems!==undefined&&(!Number.isInteger(emblems)||emblems<0||emblems>12))throw Object.assign(new Error('Nombre d’emblèmes invalide.'),{status:400});
+   session.result={id,ms,emblems,finishedAt:now()};
    return {...snapshot(rows),rank:sorted([...published(rows),session.result]).findIndex(row=>row.id===id)+1};
   });},
   name(id,value){return transaction(rows=>{
@@ -46,6 +47,6 @@ export function leaderboardMiddleware(board){return async(req,res,next)=>{
   if(req.method!=='POST'||!match)return send(404,{error:'Adresse introuvable.'});
   let body='';for await(const chunk of req){body+=chunk;if(body.length>2048)return send(413,{error:'Requête trop volumineuse.'});}
   let data;try{data=JSON.parse(body);if(!data||typeof data!=='object'||Array.isArray(data))throw Error();}catch{return send(400,{error:'Requête invalide.'});}
-  send(200,match[2]==='finish'?await board.finish(match[1],data.ms):await board.name(match[1],data.name));
+  send(200,match[2]==='finish'?await board.finish(match[1],data.ms,data.emblems):await board.name(match[1],data.name));
  }catch(error){if(!error.status)console.error('Leaderboard:',error);send(error.status??500,{error:error.status?error.message:'Le classement est momentanément indisponible.'});}
 };}

@@ -67,7 +67,8 @@ export function stepRunner(p,input,level,dt){
  if(input.jump&&!p.lastJump)p.buffer=.14;else p.buffer=Math.max(0,p.buffer-dt);
  p.coyote=p.grounded?.11:Math.max(0,p.coyote-dt);
  p.slope=p.grounded&&surface?surface.slope:0;
- const rollingSpeed=Math.abs(p.vx)>220;
+ // Separate entry and exit speeds to avoid flicker near running pace.
+ const rollingSpeed=Math.abs(p.vx)>(wasRolling?300:SPEED-1);
  const downhill=p.slope*Math.sign(p.vx)>.10&&rollingSpeed;
  const braking=direction&&Math.sign(p.vx)!==direction;
  p.rolling=p.grounded?!braking&&((input.slide&&Math.abs(p.vx)>45)||downhill||(wasRolling&&rollingSpeed)):wasRolling;

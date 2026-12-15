@@ -211,14 +211,14 @@ export function updateMascot(scene){
  scene.mascotCycle=advanceMascotCycle(scene.mascotCycle,p,scene.visualClock,scene.runner);
  const cycleFrame=Math.floor(scene.mascotCycle.phase);
  if(p.loop){
-  scene.mascot.setTexture('mascot-extras',cycleFrame);
+  scene.mascot.setTexture('mascot-extras',scene.reducedMotion?cycleFrame:0);
   placeMascotOnSurface(scene,p);
   return;
  }
  const visualTime=scene.visualClock;
  const idle=p.grounded&&Math.abs(p.vx)<20;
  if(p.sliding){
-  scene.mascot.setTexture('mascot-extras',cycleFrame);
+  scene.mascot.setTexture('mascot-extras',scene.reducedMotion?cycleFrame:0);
  }else{
   const landing=p.grounded&&visualTime-(scene.landedAt??-1000)<120;
   const special=scene.mode==='finished'?7:landing?6:idle?(visualTime%3800>3620?5:4):null;
@@ -247,6 +247,16 @@ function placeMascotOnSurface(scene,p){
   ?character.runBaseline:null;
  const contactBounds=baseline?{...bounds,bottom:baseline}:bounds;
  const pose=contactPose(p,contactBounds,frame.cutHeight);
+ if((p.loop||p.sliding)&&!scene.reducedMotion){
+  // Rotate around the visible ball, preserving the contact point on slopes.
+  const radius=(bounds.bottom-bounds.top)*pose.scale/2;
+  pose.originY=(bounds.top+bounds.bottom)/(2*frame.cutHeight);
+  pose.x+=Math.sin(pose.rotation)*radius;
+  pose.y-=Math.cos(pose.rotation)*radius;
+  // Linger in profile, then tuck through the inverted part of the roll.
+  const spin=scene.mascotCycle.phase*Math.PI/2;
+  pose.rotation+=spin-.72*Math.sin(spin);
+ }
  sprite.setOrigin(.5,pose.originY).setScale(pose.scale).setRotation(pose.rotation).setPosition(pose.x,pose.y);
 }
 

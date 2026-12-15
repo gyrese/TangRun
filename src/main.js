@@ -2,12 +2,12 @@ import Phaser from 'phaser';
 import {touchesLava} from './ravine-art.js';
 import {loadPlayableLevel} from './editor-store.js';
 import './style.css';
-import './title-screen.css';
 import './leaderboard.css';
 import './hud.css';
+import './title-screen.css';
 import {createLeaderboardUI} from './leaderboard.js';
 import {preloadArt,drawBackdrop,drawStreet,drawPlatformArt,updateMascot,drawCourseMechanisms,updateCourseMechanisms} from './art.js';
-import {buildLevel,formatTime,readBest,WORLD_WIDTH,GOAL_X,SPEED,MAX_SPEED,ZONES,STAGES,recordKey,groundAt,heightOn} from './level.js';
+import {buildLevel,formatTime,readBest,WORLD_WIDTH,GOAL_X,SPEED,MAX_SPEED,ZONES,recordKey,groundAt,heightOn} from './level.js';
 import {landInSnow} from './snow-effects.js';
 import {createRunner,stepRunner,sampleRunner} from './movement.js';
 import {pickupCenter} from './runner-pose.js';
@@ -22,7 +22,7 @@ import {preloadAdventure,createAdventureArt,updateAdventureArt} from './adventur
 import {preparePropArt} from './prop-art.js';
 import {resetBarArrival,beginBarArrival,updateBarArrival} from './bar-arrival.js';
 const $=id=>document.getElementById(id),reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const touch={left:false,right:false,jump:false,slide:false};let gameScene,best=null,selectedStage='campaign';
+const touch={left:false,right:false,jump:false,slide:false};let gameScene,best=null;
 const leaderboard=createLeaderboardUI();
 try{best=readBest(localStorage);}catch{}
 $('best').textContent=best?formatTime(best):'— — : — —';
@@ -93,14 +93,14 @@ class RunScene extends Phaser.Scene{
  }
  startRun(){
   document.body.classList.remove('show-results');showBarCard(false);
-  leaderboard.start(selectedStage==='campaign'&&!new URLSearchParams(location.search).has('custom'));
+  leaderboard.start(!new URLSearchParams(location.search).has('custom'));
   $('return-home').hidden=true;
   resetBarArrival(this);
   this.adventure=createAdventureState();this.adventureArt.chapter=-1;
   clearControls();resetSpeedFeedback(this);this.input.keyboard.resetKeys();this.mode='running';document.body.classList.add('is-playing');this.runner=createRunner();this.elapsed=0;this.count=0;this.falls=0;this.zone=0;this.clock=0;this.accumulator=0;this.lastHud=0;this.trails=[];this.checkpoint=ZONES[0].checkpoint;
-  const stage=STAGES.find(s=>s.id===selectedStage);this.activeStage=stage??null;this.runStart=stage?.start??80;this.runEnd=stage?.end??GOAL_X;this.zone=stage?.zone??0;this.splits=[];this.splitStarted=0;
+  showScores(false);this.runStart=80;this.runEnd=GOAL_X;this.zone=0;this.splits=[];this.splitStarted=0;
   const params=new URLSearchParams(location.search),testStart=Number(params.get('spawn')),spawnSurfaceId=params.get('surface'),spawnVx=Number(params.get('vx'));
-  const customTest=!stage&&params.get('custom')==='1';
+  const customTest=params.get('custom')==='1';
   const customPlatform=customTest&&spawnSurfaceId?this.level.platforms.find(p=>p.id===spawnSurfaceId&&testStart>=p.x&&testStart<=p.x+p.w):null;
   if(customTest&&params.has('spawn')&&Number.isFinite(testStart)&&testStart>=80&&testStart<GOAL_X&&(customPlatform||groundAt(this.level,testStart))){this.runStart=testStart;this.zone=Math.min(3,Math.floor(testStart/8400));}
   const spawnSupport=customPlatform||groundAt(this.level,this.runStart);
@@ -108,9 +108,9 @@ class RunScene extends Phaser.Scene{
   if(customTest&&Number.isFinite(spawnVx)&&spawnVx>0)this.runner.vx=Math.min(MAX_SPEED,spawnVx);
   this.telemetry=customTest?{points:[[Math.round(this.runner.x),Math.round(this.runner.feet),Math.round(this.runner.vx),0]],events:[]}:null;
   this.lastTelemetry=0;
-  try{best=readBest(localStorage,recordKey(selectedStage));}catch{best=null;}
-  $('best').textContent=best?formatTime(best):'— — : — —';$('next-stage').hidden=true;$('restart').hidden=true;$('split-results').textContent='';$('share').textContent='Copier mon résultat ↗';
-  document.querySelectorAll('.progress-track>i').forEach(marker=>marker.hidden=!!stage);
+  try{best=readBest(localStorage,recordKey());}catch{best=null;}
+  $('best').textContent=best?formatTime(best):'— — : — —';$('restart').hidden=true;$('split-results').textContent='';$('share').textContent='Copier mon résultat ↗';
+  document.querySelectorAll('.progress-track>i').forEach(marker=>marker.hidden=false);
   for(const coin of this.coins)coin.setActive(true).setVisible(true);
   this.syncPlayer(1);snapCameraToRunner(this);this.dust.clear();
   updateAdventureArt(this,reducedMotion);
@@ -121,7 +121,7 @@ class RunScene extends Phaser.Scene{
  togglePause(){
   if(this.mode==='running'){
    this.mode='paused';document.body.classList.remove('is-playing');this.accumulator=0;clearControls();this.input.keyboard.resetKeys();this.runner.lastJump=false;
-   overlay({title:'PAUSE',button:'REPRENDRE'});$('next-stage').hidden=true;
+   overlay({title:'PAUSE',button:'REPRENDRE'});
    $('pause').textContent='▶';$('pause').setAttribute('aria-label','Reprendre');
   }else if(this.mode==='paused'){
    this.mode='running';document.body.classList.add('is-playing');$('overlay').hidden=true;$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Mettre en pause');$('game').focus({preventScroll:true});
@@ -141,11 +141,11 @@ class RunScene extends Phaser.Scene{
  syncPlayer(alpha=this.mode==='running'?this.accumulator*120:1){const p=this.renderRunner=sampleRunner(this.runner,alpha,this.level);this.player.setPosition(p.x,p.feet-20);updateMascot(this);updateCourseMechanisms(this);}
  finish(){
   if(this.mode!=='running')return;
-  this.speedFeedback.wind.clear();this.speedFeedback.streakCount=0;
+  this.speedFeedback.wind.clear();this.speedFeedback.dust.clear();this.speedFeedback.streakCount=0;
   this.splits.push({zone:this.zone,ms:this.elapsed-this.splitStarted});this.mode='finished';document.body.classList.remove('is-playing');$('pause').disabled=true;const newBest=!best||this.elapsed<best;
   syncMusic();
   updateMascot(this);
-  if(newBest){best=Math.floor(this.elapsed);try{localStorage.setItem(recordKey(selectedStage),String(best));}catch{}}
+  if(newBest){best=Math.floor(this.elapsed);try{localStorage.setItem(recordKey(),String(best));}catch{}}
   $('best').textContent=formatTime(best);
   if(this.runEnd===GOAL_X){
    clearControls();this.input.keyboard.resetKeys();this.arrivalNewBest=newBest;beginBarArrival(this);
@@ -161,13 +161,14 @@ class RunScene extends Phaser.Scene{
   overlay({kicker:newBest?'RECORD PERSONNEL':'ARRIVÉE',title:formatTime(this.elapsed),button:'REJOUER'});
   $('split-results').textContent='';
   $('overlay-copy').textContent='';
-  $('next-stage').hidden=!this.activeStage||this.zone===3;
-  $('finish-share').hidden=true;this.updateHud();$('progress').style.width='100%';$('announcer').textContent=`${this.activeStage?'Niveau terminé':'Arrivée au bar'} en ${formatTime(this.elapsed)}.`;audio.tone(1046,.25);$('play').focus({preventScroll:true});
-  if(!this.activeStage){$('overlay-copy').textContent='';$('split-results').textContent='';leaderboard.finish(this.elapsed);}
+  
+  $('finish-share').hidden=true;this.updateHud();$('progress').style.width='100%';$('announcer').textContent=`${'Arrivée au bar'} en ${formatTime(this.elapsed)}.`;audio.tone(1046,.25);$('play').focus({preventScroll:true});
+  const emblems=this.adventure.relics.size;
+  $('overlay-copy').textContent=`EMBLÈMES  ${emblems}/${this.relicTotal()}`;
+  leaderboard.finish(this.elapsed,emblems);
   $('return-home').hidden=false;showBarCard(atBar);
  }
- // Total d'emblèmes du parcours joué : la région choisie, ou toute l'île.
- relicTotal(){const relics=this.level.adventure?.relics??[];return this.activeStage?relics.filter(r=>r.x>=this.runStart-200&&r.x<=this.runEnd).length:relics.length;}
+ relicTotal(){return this.level.adventure?.relics?.length??0;}
  updateHud(){
   $('timer').textContent=formatTime(this.elapsed);$('zone-number').textContent=String(this.zone+1).padStart(2,'0');$('zone-name').textContent=ZONES[this.zone].name;
   $('progress').style.width=`${Math.max(0,Math.min(100,(this.runner.x-this.runStart)/(this.runEnd-this.runStart)*100))}%`;
@@ -192,7 +193,7 @@ class RunScene extends Phaser.Scene{
   // and stop before either edge can wrap a cropped palm into the middle of the sky.
   const coast=this.backgrounds[3],coastWidth=this.textures.get('coast-framed').getSourceImage().width;
    coast.tilePositionX=reducedMotion?0:Math.min(Math.max(0,(this.cameras.main.scrollX-ZONES[3].x)*.045),Math.max(0,coastWidth-coast.width));
-  this.backgrounds.forEach((background,i)=>background.setAlpha(this.activeStage?Number(i===this.zone):i===0?1:Phaser.Math.Clamp((this.runner.x-ZONES[i].x+250)/500,0,1)));
+  this.backgrounds.forEach((background,i)=>background.setAlpha(i===0?1:Phaser.Math.Clamp((this.runner.x-ZONES[i].x+250)/500,0,1)));
   if(this.mode!=='running')return;
   const k=this.keys,input={left:k.LEFT.isDown||k.A.isDown||k.Q.isDown||touch.left,right:k.RIGHT.isDown||k.D.isDown||touch.right,jump:k.SPACE.isDown||k.UP.isDown||k.W.isDown||k.Z.isDown||touch.jump,slide:k.DOWN.isDown||k.S.isDown||k.SHIFT.isDown||touch.slide};
   const frameDelta=Math.min(delta,100);
@@ -251,7 +252,7 @@ $('skip-boot').addEventListener('click',finishBoot);
 window.addEventListener('keydown',e=>{if(e.target.closest?.('input,form,a,button:not(#play)'))return;if(e.code==='Enter'&&!e.repeat){e.preventDefault();if(!bootFinished)finishBoot();else if(gameScene?.mode!=='running')pressStart();}});
 $('return-home').addEventListener('click',()=>{
  leaderboard.leaveFinish();showBarCard(false);gameScene.mode='ready';resetBarArrival(gameScene);clearControls();document.body.classList.remove('has-started','is-playing','show-results');
- $('overlay-kicker').textContent='UNE AVENTURE À LA RÉUNION';$('overlay-title').innerHTML='<img class="tangrun-logo" src="/assets/tangrun-logo.svg" alt="TangRun" />';$('overlay-copy').textContent='';$('split-results').textContent='';$('play').textContent='JOUER';$('return-home').hidden=true;$('next-stage').hidden=true;$('restart').hidden=true;$('finish-share').hidden=true;leaderboard.refresh();$('play').focus({preventScroll:true});
+ $('overlay-kicker').textContent='UNE AVENTURE À LA RÉUNION';$('overlay-title').innerHTML='<img class="tangrun-logo" src="/assets/tangrun-logo.svg" alt="TangRun" />';$('overlay-copy').textContent='';$('split-results').textContent='';$('play').textContent='JOUER';$('return-home').hidden=true;$('restart').hidden=true;$('finish-share').hidden=true;leaderboard.refresh();$('play').focus({preventScroll:true});
 });
 setTimeout(finishBoot,reducedMotion?700:3400);
 const barLogo=new Image();barLogo.src='/assets/logo-les-toiles-noires.png';
@@ -316,13 +317,14 @@ ${game.scale.gameSize.width}x${game.scale.gameSize.height} dpr${devicePixelRatio
 ${[...DEBUG].join(',')}`;frames=[];},1000);
 }
 window.addEventListener('blur',clearControls);document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameScene?.mode==='running')gameScene.togglePause();});
-$('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(`${gameScene.activeStage?gameScene.activeStage.name:'La traversée de La Réunion'} : ${formatTime(gameScene.elapsed)} · ${gameScene.falls} chute(s) ! #LesToilesNoires #LaReunion`);$('share').textContent='COPIÉ ✓';}catch{$('share').textContent=formatTime(gameScene.elapsed);}});
-function selectStage(id){
- selectedStage=id;for(const button of document.querySelectorAll('[data-stage]'))button.setAttribute('aria-pressed',String(button.dataset.stage===id));
- try{best=readBest(localStorage,recordKey(id));}catch{best=null;}$('best').textContent=best?formatTime(best):'— — : — —';
+$('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(`${'La traversée de La Réunion'} : ${formatTime(gameScene.elapsed)} · ${gameScene.falls} chute(s) ! #LesToilesNoires #LaReunion`);$('share').textContent='COPIÉ ✓';}catch{$('share').textContent=formatTime(gameScene.elapsed);}});
+const scores=$('scores');
+function showScores(open){
+ scores.setAttribute('aria-expanded',String(open));
+ scores.textContent=open?'FERMER ×':'TOP 10';
 }
-for(const button of document.querySelectorAll('[data-stage]'))button.addEventListener('click',()=>selectStage(button.dataset.stage));
-$('next-stage').addEventListener('click',()=>{selectStage(STAGES[gameScene.zone+1].id);gameScene.startRun();});
+scores.addEventListener('click',()=>showScores(scores.getAttribute('aria-expanded')!=='true'));
+window.addEventListener('keydown',e=>{if(e.key==='Escape')showScores(false);});
 const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:960,height:540,backgroundColor:'#20383f',pixelArt:true,roundPixels:false,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},input:{keyboard:{target:$('game')}},scene:[RunScene],render:{antialias:false},audio:{noAudio:true}});
 function fitGameViewport(){
  const bounds=$('viewport').getBoundingClientRect();
@@ -341,4 +343,4 @@ function fitGameViewport(){
 }
 new ResizeObserver(fitGameViewport).observe($('viewport'));
 window.addEventListener('resize',fitGameViewport);
-window.__LTN__={get state(){const s=gameScene,p=s?.runner;return p?{mode:s.mode,x:p.x,y:p.feet-20,feet:p.feet,vx:p.vx,vy:p.vy,grounded:p.grounded,sliding:p.sliding,slope:p.slope,surface:p.surfaceId,loop:p.loop?.id??null,simTime:p.simTime,maxSpeed:p.maxSpeed,backgroundOffset:s.background.tilePositionX,cameraX:s.cameras.main.scrollX,elapsed:s.elapsed,zone:s.zone,falls:s.falls,count:s.count,best,stage:selectedStage,runEnd:s.runEnd,checkpoint:s.checkpoint.x,splits:s.splits}:null;},game};
+window.__LTN__={get state(){const s=gameScene,p=s?.runner;return p?{mode:s.mode,x:p.x,y:p.feet-20,feet:p.feet,vx:p.vx,vy:p.vy,grounded:p.grounded,sliding:p.sliding,slope:p.slope,surface:p.surfaceId,loop:p.loop?.id??null,simTime:p.simTime,maxSpeed:p.maxSpeed,backgroundOffset:s.background.tilePositionX,cameraX:s.cameras.main.scrollX,elapsed:s.elapsed,zone:s.zone,falls:s.falls,count:s.count,best,stage:'campaign',runEnd:s.runEnd,checkpoint:s.checkpoint.x,splits:s.splits}:null;},game};

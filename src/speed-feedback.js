@@ -10,14 +10,14 @@ export function speedProfile(velocity,reduced=false){
 }
 export function createSpeedFeedback(scene){
  createSnowEffects(scene);
- scene.speedFeedback={intensity:0,lookAhead:24,facing:1,focusFeet:scene.runner.feet,streakCount:0,trail:[],lastEmission:-Infinity,
+ scene.speedFeedback={intensity:0,lookAhead:24,facing:1,focusFeet:scene.runner.feet,streakCount:0,wake:[],trail:[],lastEmission:-Infinity,
   wind:scene.add.graphics().setScrollFactor(0).setDepth(15),dust:scene.add.graphics().setDepth(9)};
 }
 export function resetSpeedFeedback(scene){
  resetSnowEffects(scene);
  const f=scene.speedFeedback;if(!f)return;
  f.zoomVelocity=0;f.zoomHoldUntil=-Infinity;f.heldZoom=null;f.snowLeadVelocity=0;f.verticalLead=0;f.verticalLeadVelocity=0;
- f.intensity=0;f.lookAhead=24;f.snowLead=-25;f.zoom=scene.baseZoom??1;f.facing=1;f.focusFeet=scene.runner.feet;f.streakCount=0;f.trail=[];f.lastEmission=-Infinity;f.wind.clear();f.dust.clear();
+ f.intensity=0;f.lookAhead=24;f.snowLead=-25;f.zoom=scene.baseZoom??1;f.facing=1;f.focusFeet=scene.runner.feet;f.streakCount=0;f.wake=[];f.trail=[];f.lastEmission=-Infinity;f.wind.clear();f.dust.clear();
  scene.cameras.main.setZoom(scene.baseZoom??1);
 }
 // Keep the runner prominent even above deep drops. Terrain anticipation is
@@ -106,7 +106,7 @@ export function fitSpeedBackdrop(scene){
 export function updateSpeedFeedback(scene,delta,reduced=false){
  const f=scene.speedFeedback,p=scene.renderRunner??scene.runner,camera=scene.cameras.main;
  const velocity=p.loop?p.loop.entry:p.vx,profile=speedProfile(velocity,reduced);
- const blend=1-Math.exp(-Math.min(delta,100)/220);
+ const blend=1-Math.exp(-Math.min(delta,100)/135);
  f.intensity+= (profile.intensity-f.intensity)*blend;
  if(reduced)f.intensity=0;
  const baseZoom=scene.baseZoom??1;
@@ -123,15 +123,45 @@ export function updateSpeedFeedback(scene,delta,reduced=false){
  fitSpeedBackdrop(scene);f.wind.clear();f.dust.clear();
  updateSnowEffects(scene,reduced);
  f.streakCount=0;
- if(reduced){f.trail=[];return;}
+ if(reduced){f.wake=[];f.trail=[];return;}
  // Lines stay in the upper sky and bottom margin, away from the landing corridor.
  const time=scene.visualClock/1000,direction=velocity<0?-1:1;
- const count=Math.floor(f.intensity*8);
+ // Wind starts during normal running, before the boost camera widens.
+ const rush=clamp((Math.abs(velocity)-150)/700)**.7;
+ const count=Math.floor(rush*22);
+ const sprite=scene.mascot;
+ const rolling=p.sliding||p.loop;
+ const x=sprite.x,y=sprite.y-(rolling?0:24);
+ const last=f.wake.at(-1);
+ if(!rush||last&&Math.hypot(last.x-x,last.y-y)>120)f.wake=[];
+ if(rush){
+  f.wake.push({x,y,t:scene.visualClock});
+  while(f.wake.length>1&&scene.visualClock-f.wake[0].t>155)f.wake.shift();
+  // Taper two ribbons along the actual path, including jumps and loops.
+  for(let j=1;j<f.wake.length;j++){
+   const a=f.wake[j-1],b=f.wake[j],fade=1-(scene.visualClock-b.t)/155;
+   f.dust.lineStyle((5+10*rush)*fade,0x24cfff,.42*rush*fade);
+   f.dust.lineBetween(a.x,a.y,b.x,b.y);
+   f.dust.lineStyle(3*fade,0xffef99,.85*rush*fade);
+   f.dust.lineBetween(a.x,a.y-7,b.x,b.y-7);
+  }
+  if(rolling){
+   // Keep fast accents behind the silhouette so the face stays clear.
+   const angle=scene.visualClock*.035*direction;
+   for(let j=0;j<2;j++){
+    const start=angle+j*Math.PI;
+    f.dust.lineStyle(1.6,j===0?0xffdd59:0x9cffff,.7*rush);
+    f.dust.beginPath();
+    f.dust.arc(x,y,28+j,start,start+.45+.75*rush);
+    f.dust.strokePath();
+   }
+  }
+ }
  for(let i=0;i<count;i++){
-  const phase=((i*.173+time*(.42+f.intensity*.7))%1),x=direction>0?width*(1-phase):width*phase;
-  const y=i%3===0?height-22-(i%4)*9:82+(i*37)%100;
-  const length=12+f.intensity*(22+i%4*12);
-  f.wind.lineStyle(i%4===0?2:1,0xe0e7ce,.08+f.intensity*.12);
+  const phase=((i*.173+time*(.95+i%5*.17))%1),x=direction>0?width*(1-phase):width*phase;
+  const y=i%3===0?height-14-(i*23)%105:42+(i*37)%132;
+  const length=22+rush*(64+i%4*23);
+  f.wind.lineStyle(i%4===0?2:1,i%3?0xffffff:0x8feaff,.12+rush*.38);
   f.wind.lineBetween(x,y,x-direction*length,y);f.streakCount++;
  }
  if(scene.zone!==0&&p.grounded&&Math.abs(p.vx)>300&&scene.visualClock-f.lastEmission>24){

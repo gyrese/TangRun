@@ -1,58 +1,54 @@
-/* TangRun's cartridge-era title screen. Gameplay overlays retain their own layout. */
-body:not(.has-started) .screen-overlay{--pixel-cream:#fff2c4;--pixel-gold:#ffd574;background:#0b2938;padding:70px 24px 94px;color:var(--pixel-cream);overflow:auto}
-.title-scenery,.title-topbar,.title-tagline,.start-hint,.title-bottom{display:none}
-body:not(.has-started) .title-scenery{display:block;position:absolute;inset:0;overflow:hidden;z-index:-1;background:linear-gradient(180deg,#061b35a3 0%,#08344220 45%,#092e3b44 70%,#071d2a 100%),url('/assets/v3/coast-wide.webp') center 65% / cover no-repeat;image-rendering:pixelated}
-.title-scenery::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#06172613 0 1px,transparent 1px 4px);box-shadow:inset 0 0 150px #04132188}
-.title-stars{position:absolute;inset:0;background:radial-gradient(circle at 21% 19%,#fff0b7 0 1px,transparent 2px),radial-gradient(circle at 72% 13%,#fff0b7 0 2px,transparent 3px),radial-gradient(circle at 87% 31%,#fff0b7 0 1px,transparent 2px)}
-.title-ground{position:absolute;bottom:0;left:0;right:0;height:68px;border-top:6px solid #739a75;background:repeating-linear-gradient(90deg,transparent 0 35px,#173f3d 35px 39px),repeating-linear-gradient(0deg,#143738 0 18px,#244b44 18px 22px);box-shadow:0 -5px #264c4c,0 -9px #0b2f33}
-/* Use the complete running cycle: the gameplay pose atlas also contains idle. */
-.title-runner{--runner-size:192px;position:absolute;bottom:64px;left:max(7%,calc(50% - 540px));width:var(--runner-size);height:var(--runner-size);background:url('/assets/tangue/title-wave-pixel.png') 0 0 / calc(var(--runner-size) * 4) var(--runner-size) no-repeat;image-rendering:pixelated;filter:drop-shadow(5px 6px 0 #061b3555)}
-body:not(.booting) .title-runner{animation:title-wave 1.45s step-end .25s}
-@keyframes title-wave{
- 0%,84%{background-position-x:calc(var(--runner-size) * -1)}
- 16%,50%{background-position-x:calc(var(--runner-size) * -2)}
- 33%,67%{background-position-x:calc(var(--runner-size) * -3)}
- 100%{background-position-x:0}
+.title-scenery,.title-topbar,.title-bottom,.start-hint{display:none}
+body:not(.has-started) .screen-overlay{
+ display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+ isolation:isolate;background:#090e28;padding:0 12px 5%;gap:0;overflow:hidden;
 }
-@media(prefers-reduced-motion:reduce){body:not(.booting) .title-runner{animation:none}}
-body:not(.has-started) .title-topbar{position:absolute;left:36px;right:36px;top:25px;display:flex;align-items:center;justify-content:space-between;text-align:left;font:bold 12px monospace;letter-spacing:2px}
-.title-topbar>span{display:flex;align-items:center;gap:12px}.title-topbar b{font-size:9px;letter-spacing:3px;color:#a9c3c4;font-weight:400;margin-left:8px}
-.cartridge-mark{display:inline-block;width:15px;height:17px;border:2px solid #ffe6a7;box-shadow:inset 0 -5px #ffe6a7;position:relative}.cartridge-mark::after{content:'';position:absolute;left:3px;right:3px;top:2px;height:3px;background:#ffe6a7}
-#menu-sound{min-height:44px;padding:8px 14px;font:bold 11px monospace;letter-spacing:1px;border:1px solid #91b5b17a;background:#0b2737c9;border-radius:0;color:#d4e5d9}#menu-sound:hover{background:#254957}
-body:not(.has-started) .overlay-content{max-width:590px;position:relative;margin:auto 0}
-body:not(.has-started) .title-emblem{display:none}
-body:not(.has-started) .eyebrow{font:bold 10px/1.5 monospace;letter-spacing:5px;color:#d2e6d9;margin:0 0 18px;text-shadow:2px 2px #102738}
-body:not(.has-started) .overlay-content h2{margin:0 -32px;font-size:0;line-height:0}
-.tangrun-logo{width:100%;height:auto;display:block;filter:drop-shadow(0 5px 0 #061a2a55)}
-body:not(.has-started) .title-tagline{display:block;font:bold 12px monospace;letter-spacing:6px;color:#fff0be;margin:0 0 34px;text-shadow:2px 2px #102738}
-body:not(.has-started) .menu-actions{margin:25px 0 0}
-body:not(.has-started) .primary-button{min-height:54px;min-width:256px;border:2px solid #fff0b3;border-radius:0;background:#f4c46c;box-shadow:inset 0 3px #ffe7a2,inset 0 -4px #d5954c,0 4px #654531,0 6px #071c30;color:#263539;font:bold 15px monospace;letter-spacing:5px;text-shadow:1px 1px #fff0b366}
-body:not(.has-started) .primary-button::before{content:'▶';margin-right:18px;font-size:12px}
-body:not(.has-started) .primary-button:hover{background:#ffe2a0;border-color:#fff8dc}
-body:not(.has-started) .primary-button:active{box-shadow:inset 0 3px #c99758,0 2px #071c30}
-body:not(.has-started) .start-hint{display:block;margin:17px 0 0;font:9px/1.5 monospace;letter-spacing:2px;color:#cad8cc}
-body:not(.has-started) .title-bottom{display:flex;position:absolute;bottom:22px;left:36px;right:36px;align-items:center;justify-content:space-between;gap:18px;color:#bdd0c5;font:9px/1.5 monospace;letter-spacing:1px}
-.title-credit{text-align:left}.title-credit b{display:block;font-weight:400;font-size:8px;letter-spacing:2px;color:#91b6ae;margin-top:3px}.title-controls{display:flex;align-items:center;gap:9px;font-size:9px}.title-controls kbd{border:1px solid #719591;box-shadow:0 2px #061d29;background:#183c40;padding:3px 6px;min-width:22px;color:#f5ecd0}.sixteen-bit{border:1px solid #6a8c81;padding:5px 9px;color:#cfddbf;font-size:9px;letter-spacing:2px}
-body:not(.has-started) .overlay-stamp{display:none}
-body:not(.has-started) .rotate-phone{display:none!important}
-body:not(.has-started) .admin-link{bottom:78px;right:24px;font-size:9px;opacity:.65;background:#08253599;border:0;border-radius:0}
-@media(min-width:1500px) and (min-height:850px){body:not(.has-started) .overlay-content{max-width:640px}body:not(.has-started) .title-tagline{margin-bottom:40px}}
-@media(max-width:900px){.title-runner{--runner-size:128px;left:1%}.title-controls{display:none}body:not(.has-started) .title-topbar{left:20px;right:20px}.title-topbar b{display:none}body:not(.has-started) .title-bottom{left:20px;right:20px}.sixteen-bit{display:none}}
-@media(max-width:600px) and (min-height:551px){body:not(.has-started) .screen-overlay{padding:86px 22px 110px}body:not(.has-started) .overlay-content{max-width:440px}body:not(.has-started) .overlay-content h2{margin:0 -9px}body:not(.has-started) .eyebrow{font-size:8px;letter-spacing:3px}body:not(.has-started) .title-tagline{font-size:10px;letter-spacing:3px;margin:12px 0 28px}.stage-number{font-size:15px}.stage-tag{font-size:8px;letter-spacing:0}.title-runner{display:none}}
-@media(max-height:700px) and (min-height:551px){body:not(.has-started) .screen-overlay{padding-top:65px;padding-bottom:85px}body:not(.has-started) .overlay-content{max-width:510px}body:not(.has-started) .eyebrow{margin-bottom:8px}body:not(.has-started) .title-tagline{margin-bottom:20px}body:not(.has-started) .menu-actions{margin-top:20px}}
-@media(max-height:550px){body:not(.has-started) .screen-overlay{padding:44px 28px 48px}body:not(.has-started) .overlay-content{max-width:460px;display:block}body:not(.has-started) .eyebrow{grid-column:1;font-size:8px;letter-spacing:2px;margin:0;align-self:end}body:not(.has-started) .overlay-content h2{grid-column:1;grid-row:2;margin:0 -12px}body:not(.has-started) .title-tagline{grid-column:1;grid-row:3;font-size:9px;letter-spacing:2px;margin:0;align-self:start}.stage-number{font-size:14px}.stage-tag{display:none}.stage-icon{font-size:20px;width:22px}body:not(.has-started) .menu-actions{grid-column:1;grid-row:4;margin:12px 0 0;align-self:start}body:not(.has-started) .primary-button{min-width:210px;min-height:46px;font-size:12px}body:not(.has-started) .start-hint{grid-column:1;grid-row:5;font-size:7px;margin:12px 0 0}body:not(.has-started) .title-topbar{top:8px;font-size:9px}#menu-sound{min-height:36px;font-size:9px}body:not(.has-started) .title-bottom{bottom:10px;font-size:8px}.title-credit b{display:none}.title-ground{height:37px}.title-runner{display:none}body:not(.has-started) .admin-link{bottom:3px;right:14px;font-size:8px}.controller-dots{gap:3px}.controller-dots i{width:5px;height:5px}}
-
-@media(max-height:550px){body:not(.has-started) .eyebrow{margin-bottom:8px}body:not(.has-started) .title-tagline{margin:0 0 20px}body:not(.has-started) .menu-actions{margin-top:20px}body:not(.has-started) .start-hint{margin-top:14px}}
-/* Sélecteur de parcours : visible uniquement sur l'écran titre. */
-body.has-started .stage-picker{display:none}
-body:not(.has-started) .stage-picker{margin:0 auto 6px;max-width:none}
-body:not(.has-started) .stage-options{gap:8px}
-body:not(.has-started) .stage-options button{display:flex;align-items:center;gap:8px;min-height:46px;padding:7px 10px;border:2px solid #fff0b333;border-radius:0;background:#081f2ccc;color:var(--pixel-cream);text-align:left;font:bold 10px/1.3 monospace;letter-spacing:1px;cursor:pointer}
-body:not(.has-started) .stage-options button[data-stage=campaign]{grid-column:1/-1;justify-content:center}
-body:not(.has-started) .stage-options button[aria-pressed=true]{border-color:var(--pixel-gold);background:#3d3020e6;box-shadow:inset 0 -3px var(--pixel-gold)}
-body:not(.has-started) .stage-options button:focus-visible{outline:2px solid var(--pixel-gold);outline-offset:2px}
-body:not(.has-started) .stage-options small{margin-top:3px;font-size:8px;letter-spacing:0;color:#d2e6d9}
-body:not(.has-started) .stage-number{color:var(--pixel-gold)}
-body:not(.has-started) .stage-tag{margin-left:auto;font-size:8px;color:var(--pixel-gold)}
-@media(max-width:600px){body:not(.has-started) .stage-options{grid-template-columns:repeat(2,1fr)}}
-@media(max-height:550px){body:not(.has-started) .stage-options{gap:6px}body:not(.has-started) .stage-options button{min-height:44px;padding:5px 8px;font-size:9px}body:not(.has-started) .stage-options small{display:none}body:not(.has-started) .stage-picker{margin-bottom:0}}
+body:not(.has-started) .title-scenery{
+ display:block;position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(transparent 55%,#090e2880 76%,#090e28 100%),url('/assets/tangrun-social-cover.jpg') center / 100% 100% no-repeat;
+}
+body:not(.has-started) .title-topbar{
+ position:absolute;inset:4% 3% auto;display:flex;justify-content:space-between;z-index:3;pointer-events:none
+}
+.title-topbar button{
+ pointer-events:auto;background:#080e29e8;color:white;border:1px solid #ffffff80;border-radius:10px;
+ font:bold 12px monospace;letter-spacing:1px;min-height:44px;padding:0 17px
+}
+.title-topbar button:hover,#scores[aria-expanded=true]{background:#263878;color:#ffdf57}
+body:not(.has-started) .overlay-content{margin:0;max-width:none}
+body:not(.has-started) :is(.title-emblem,.eyebrow,.overlay-stamp,#overlay-copy,.split-results,.rotate-phone){display:none!important}
+body:not(.has-started) #overlay-title{position:absolute;width:1px;height:1px;overflow:hidden;margin:0}
+body:not(.has-started) .menu-actions{margin:0}
+body:not(.has-started) #play{
+ transform:skew(-10deg);min-width:clamp(195px,23vw,340px);min-height:48px;
+ padding:.35em 1em;color:#130d24;background:linear-gradient(#fff56c,#ffbd15);
+ border:3px solid #180e28;border-radius:12px;box-shadow:inset 0 3px #fffba5,0 5px #f85819,0 9px #100a22;
+ font:1000 clamp(22px,2.4vw,40px)/1.1 Arial,sans-serif;letter-spacing:2px
+}
+body:not(.has-started) #play::before{content:'';display:inline-block;border:.36em solid transparent;border-left:.56em solid;margin-right:.2em}
+body:not(.has-started) #play:hover{filter:brightness(1.14)}
+body:not(.has-started) #play:active{translate:0 4px}
+body:not(.has-started) .start-hint{display:block;color:white;margin:20px 0 0;font:bold 14px Arial,sans-serif;text-shadow:0 2px 4px #000}
+body:not(.has-started) .title-bottom{display:flex;position:absolute;bottom:2%;left:3%;right:3%;justify-content:space-between;color:#eee;font:11px monospace}
+.title-credit b{display:none}
+.title-controls kbd{background:#ffffff20;border:1px solid #ffffff60;padding:2px 5px;border-radius:4px}
+body:not(.has-started) .admin-link{display:none}
+body:not(.has-started) #leaderboard{display:none}
+body:not(.has-started) .title-topbar:has(#scores[aria-expanded=true])~#leaderboard{
+ display:block;position:absolute;inset:calc(4% + 52px) auto auto 3%;width:min(94%,360px);max-height:calc(92% - 52px);
+ overflow:auto;z-index:2;border-radius:14px;background:#0b1230;border:1px solid #ffffff60;box-shadow:0 0 0 200vmax #050820aa
+}
+@media(max-height:550px),(max-width:850px){
+ body:not(.has-started) .title-bottom{display:none}
+ body:not(.has-started) .screen-overlay{padding-bottom:4%}
+}
+@media(max-height:450px){body:not(.has-started) .start-hint{display:none}}
+@media(max-aspect-ratio: 7/5){
+ body:not(.has-started) .title-scenery{background-size:100% 100%,100% auto;background-position:center,center 25%}
+ body:not(.has-started) .screen-overlay{padding-bottom:10vh}
+}
+@media(max-aspect-ratio: 4/5){
+ body:not(.has-started) .title-scenery{bottom:30%;background-size:100% 100%,auto 100%;background-position:center,right center}
+ body:not(.has-started) #overlay-title{position:static;width:100%;height:auto;margin:0 auto 3vh}
+ .tangrun-logo{display:block;width:min(95%,46vh);margin:auto}
+}

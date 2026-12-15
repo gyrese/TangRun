@@ -5,7 +5,7 @@ test('clean world has no route text boards and camera follows the actual runner 
  await page.goto('/');await page.waitForFunction(()=>window.__LTN__?.game.scene.getScene('run')?.level);if(await page.locator('#boot-screen').isVisible())await page.locator('#skip-boot').click();await expect(page.locator('#play')).toBeEnabled();await expect(page.locator('#boot-screen')).toBeHidden();
  const count=await page.evaluate(()=>{const s=window.__LTN__.game.scene.getScene('run');return{props:s.decorPlan.all.length,boards:s.children.list.filter(p=>p.type==='Text'&&/Ravine|Courir|Maintenir|Ressort|sentier|Saint-Gilles/.test(p.text)).length};});
  expect(count.props).toBeLessThan(70);expect(count.boards).toBe(0);
- await page.locator('[data-stage="coast"]').click();await page.locator('#play').click();
+ await page.locator('#play').click();
  await page.evaluate(async()=>{
   const {createRunner}=await import('/src/movement.js'),{groundAt,heightOn}=await import('/src/level.js'),{snapCameraToRunner}=await import('/src/speed-feedback.js');
   const s=window.__LTN__.game.scene.getScene('run'),floor=groundAt(s.level,26660);

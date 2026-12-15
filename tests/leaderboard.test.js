@@ -68,3 +68,14 @@ test('home leaderboard hides anonymous entries from an older API and closes rank
  assert.deepEqual(rows,[{name:'Tangue',ms:100},{name:'Reunion',ms:110}]);
  assert.deepEqual(visibleLeaderboardRows([{name:'ANONYME',ms:50}]),[]);
 });
+
+test('emblems persist alongside times without changing rank',async t=>{
+ const dir=await mkdtemp(join(process.cwd(),'scratch-score-'));
+ t.after(()=>rm(dir,{recursive:true}));
+ const file=join(dir,'scores.json'),board=createLeaderboard(file,{minMs:1});
+ const slow=board.start(),fast=board.start();
+ for(const count of [-1,13,1.5,'3'])await assert.rejects(board.finish(slow.id,200,count),{status:400});
+ await board.finish(slow.id,200,12);await board.name(slow.id,'Collection');
+ await board.finish(fast.id,100,0);await board.name(fast.id,'Sprint');
+ assert.deepEqual((await createLeaderboard(file).list()).top.map(r=>[r.ms,r.emblems]),[[100,0],[200,12]]);
+});

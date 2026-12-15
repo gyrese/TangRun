@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 async function launchFast(page){
  await page.addInitScript(()=>{Element.prototype.requestFullscreen=()=>Promise.resolve();});
  await page.goto('/');await expect(page.locator('#play')).toBeEnabled();await expect(page.locator('#boot-screen')).toBeHidden();
- await page.locator('[data-stage="coast"]').click();await page.locator('#play').click();
+ await page.locator('#play').click();
  await page.evaluate(async()=>{
   const {createRunner}=await import('/src/movement.js'),{groundAt,heightOn}=await import('/src/level.js');
   const s=window.__LTN__.game.scene.getScene('run'),floor=groundAt(s.level,18200);

@@ -60,3 +60,13 @@ test('stride follows travelled distance and a blocked runner never moonwalks',()
  cycle=advanceMascotCycle(cycle,runner,240);
  assert.equal(cycle.mode,'still');assert.equal(cycle.phase,0);
 });
+
+test('fast rolling turns continuously and reverses with travel direction',()=>{
+ const p={x:100,feet:300,grounded:true,sliding:true,vx:800};
+ const start=advanceMascotCycle(null,p,0);
+ p.x+=64;
+ const turn=advanceMascotCycle(start,p,85);
+ assert.equal(turn.phase,1);
+ p.x-=64;p.vx=-800;
+ assert.equal(advanceMascotCycle(turn,p,170).phase,0);
+});

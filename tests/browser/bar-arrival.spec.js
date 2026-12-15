@@ -1,10 +1,10 @@
 import {test,expect} from '@playwright/test';
 
-async function start(page,stage='coast'){
+async function start(page){
  await page.addInitScript(()=>{Element.prototype.requestFullscreen=()=>Promise.resolve();});
  await page.goto('/');await expect(page.locator('#boot-screen')).toBeHidden({timeout:20000});
  await expect(page.locator('#play')).toBeEnabled();
- await page.locator(`[data-stage="${stage}"]`).click();await page.locator('#play').click();
+ await page.locator('#play').click();
 }
 async function reachFinish(page){
  await page.evaluate(async()=>{
@@ -52,13 +52,6 @@ test('reduced motion entrance works on a phone and restarting cancels the sequen
  await reachFinish(page);await expect.poll(()=>page.evaluate(()=>window.__LTN__.state.mode)).toBe('finished');
  await expect(page.locator('#overlay-title')).toContainText('Les Toiles Noires');
  await page.screenshot({path:'.local/bar-arrival-mobile.png'});
-});
-
-test('intermediate stages keep their immediate results',async({page})=>{
- await start(page,'volcano');await reachFinish(page);
- await expect.poll(()=>page.evaluate(()=>window.__LTN__.state.mode)).toBe('finished');
- await expect(page.locator('#next-stage')).toBeVisible();
- expect(await page.evaluate(()=>window.__LTN__.game.scene.getScene('run').arrival)).toBeNull();
 });
 
 test('bar has its official sign and live interior that respects pause and reduced motion',async({page})=>{

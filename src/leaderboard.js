@@ -16,7 +16,7 @@ export function createLeaderboardUI(){
   $('leaderboard-rows').replaceChildren();
   for(let i=0;i<10;i++){
    const row=rows[i],tr=document.createElement('tr');
-   for(const value of [String(i+1).padStart(2,'0'),row?.name??'—',row?formatTime(row.ms):'— — : — —']){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+   for(const value of [String(i+1).padStart(2,'0'),row?.name??'—',row?.emblems??'—',row?formatTime(row.ms):'— — : — —']){const td=document.createElement('td');td.textContent=value;tr.append(td);}
    $('leaderboard-rows').append(tr);
   }
   $('leaderboard-status').textContent=rows.length?'':'À toi de signer le premier chrono.';
@@ -40,12 +40,12 @@ export function createLeaderboardUI(){
    version++;atFinish=false;lastFinish=null;$('record-form').hidden=true;$('record-message').textContent='';$('save-record').disabled=false;
    run=eligible?api('runs',{}).catch(()=>null):null;
   },
-  async finish(ms){
+  async finish(ms,emblems){
    const current=version,pending=run;run=null;if(!pending)return;atFinish=true;
    rank('CLASSEMENT EN COURS…');
    try{
     const session=await pending;if(!session)throw Error('Classement indisponible pour ce run.');
-    const result=await api(`runs/${session.id}/finish`,{ms:Math.floor(ms)});if(current!==version)return;
+    const result=await api(`runs/${session.id}/finish`,{ms:Math.floor(ms),emblems});if(current!==version)return;
     lastFinish={id:session.id};render(result);rank(result.rank<=10?'TOP 10 · AJOUTE TON PSEUDO':`TON TEMPS : ${result.rank}E`);
     if(result.rank<=10&&atFinish){$('record-form').hidden=false;$('record-name').value='';$('record-name').focus({preventScroll:true});}
    }catch(error){if(current===version)rank(error.message);}

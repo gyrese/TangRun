@@ -11,7 +11,7 @@ test('automatic rolling stands up at low speed on flat ground and slopes',()=>{
  for(const slope of [0,.4,-.4]){
   const floor=surface('ground-0',0,3000,450,450+slope*3000);
   const level={terrain:[floor],platforms:[],pads:[]};
-  for(const vx of [-220,0,150,220]){
+  for(const vx of [-300,-220,0,150,220,300]){
    const p=createRunner(500,heightOn(floor,500));p.vx=vx;p.rolling=true;p.sliding=true;
    stepRunner(p,{},level,DT);
    assert.equal(p.rolling,false,`rolling at speed ${vx} on slope ${slope}`);
