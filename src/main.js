@@ -344,3 +344,4 @@ function fitGameViewport(){
 new ResizeObserver(fitGameViewport).observe($('viewport'));
 window.addEventListener('resize',fitGameViewport);
 window.__LTN__={get state(){const s=gameScene,p=s?.runner;return p?{mode:s.mode,x:p.x,y:p.feet-20,feet:p.feet,vx:p.vx,vy:p.vy,grounded:p.grounded,sliding:p.sliding,slope:p.slope,surface:p.surfaceId,loop:p.loop?.id??null,simTime:p.simTime,maxSpeed:p.maxSpeed,backgroundOffset:s.background.tilePositionX,cameraX:s.cameras.main.scrollX,elapsed:s.elapsed,zone:s.zone,falls:s.falls,count:s.count,best,stage:'campaign',runEnd:s.runEnd,checkpoint:s.checkpoint.x,splits:s.splits}:null;},game};
+import './results.css';
