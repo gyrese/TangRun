@@ -68,6 +68,16 @@ export function updateLivingWorld(scene,reducedMotion){
  const time=scene.visualClock||0,seconds=time/1000,camera=scene.cameras.main;
  for(const item of scene.placedScenery||[])if(item.lifeArt)updateArchiveLife(item,time,reducedMotion);
  const inView=x=>x>camera.scrollX-250&&x<camera.scrollX+scene.scale.width+250;
+ {
+  const tick=Math.floor(seconds*(reducedMotion?5:12));
+  for(const coin of scene.coins){
+   if(!coin.active||!inView(coin.x))continue;
+   const frame=(tick+Math.floor(coin.x/100))%8;
+   if(coin.spinFrame===frame)continue;
+   coin.setTexture(`token-spin-${frame}`);
+   coin.spinFrame=frame;
+  }
+ }
  for(const item of live.props){
   if(!inView(item.x))continue;
   const wave=reducedMotion?0:Math.sin(seconds*1.35+item.phase);

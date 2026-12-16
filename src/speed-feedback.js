@@ -145,9 +145,9 @@ export function updateSpeedFeedback(scene,delta,reduced=false){
    f.dust.lineStyle(3*fade,0xffef99,.85*rush*fade);
    f.dust.lineBetween(a.x,a.y-7,b.x,b.y-7);
   }
-  if(rolling){
+  if(rolling&&scene.mascotCycle.mode==='roll'){
    // Keep fast accents behind the silhouette so the face stays clear.
-   const angle=scene.visualClock*.035*direction;
+   const angle=scene.mascotCycle.phase*Math.PI/2+sprite.rotation;
    for(let j=0;j<2;j++){
     const start=angle+j*Math.PI;
     f.dust.lineStyle(1.6,j===0?0xffdd59:0x9cffff,.7*rush);

@@ -64,9 +64,9 @@ test('stride follows travelled distance and a blocked runner never moonwalks',()
 test('fast rolling turns continuously and reverses with travel direction',()=>{
  const p={x:100,feet:300,grounded:true,sliding:true,vx:800};
  const start=advanceMascotCycle(null,p,0);
- p.x+=64;
+ p.x+=11*Math.PI;
  const turn=advanceMascotCycle(start,p,85);
- assert.equal(turn.phase,1);
- p.x-=64;p.vx=-800;
+ assert.ok(Math.abs(turn.phase-1)<1e-8);
+ p.x-=11*Math.PI;p.vx=-800;
  assert.equal(advanceMascotCycle(turn,p,170).phase,0);
 });
